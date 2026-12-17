@@ -38,7 +38,11 @@ const Text = ({ blok }: { blok: any }) => {
 
             <RichText
               content={content}
-              className="prose text-lg text-gray-700 lg:max-w-3xl xl:max-w-4xl mx-auto leading-relaxed [&>p]:mb-8 *:prose-a:text-tertiary *:prose-a:hover:underline"
+              className={`prose text-lg text-gray-700 leading-relaxed [&>p]:mb-8 *:prose-a:text-tertiary *:prose-a:hover:underline ${
+                centerText
+                  ? "lg:max-w-3xl xl:max-w-4xl mx-auto"
+                  : "max-w-none"
+              }`}
             />
           </div>
         </div>

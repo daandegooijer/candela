@@ -35,6 +35,7 @@ export default function RichText({
         const isLink = title && /^https?:\/\//.test(title);
         const img = context.render("img", {
           alt,
+          class: "max-w-56 w-full mx-auto my-6 block rounded-lg",
           ...(isLink ? {} : { title }),
           ...buildOptimizedImgAttrs(src),
         });
