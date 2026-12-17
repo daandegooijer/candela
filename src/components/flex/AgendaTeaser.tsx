@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { Clock, MapPin } from "lucide-react";
 import Image from "next/image";
 import RichText from "./RichText";
 
@@ -28,19 +28,30 @@ const AgendaTeaser = ({ blok }: AgendaTeaserProps) => {
   };
 
   const { date: dateOnly, time } = parseDateTime(blok.date || "");
-  const formattedDate = dateOnly
-    ? new Date(dateOnly).toLocaleDateString("nl-NL", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
+  const dateObj = dateOnly ? new Date(dateOnly) : null;
+  const day = dateObj
+    ? dateObj.toLocaleDateString("nl-NL", { day: "numeric" })
+    : "";
+  const month = dateObj
+    ? dateObj.toLocaleDateString("nl-NL", { month: "short" }).replace(".", "")
+    : "";
+  const weekday = dateObj
+    ? dateObj.toLocaleDateString("nl-NL", { weekday: "long" })
     : "";
 
   return (
-    <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+    <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow flex items-stretch gap-0">
+      {dateObj && (
+        <div className="bg-primary text-white flex flex-col items-center justify-center px-6 py-6 shrink-0 w-24">
+          <span className="text-3xl font-bold leading-none">{day}</span>
+          <span className="text-sm uppercase tracking-wide mt-1">
+            {month}
+          </span>
+        </div>
+      )}
+
       {blok.image?.filename && (
-        <div className="relative h-56 w-full">
+        <div className="relative w-28 shrink-0 hidden sm:block">
           <Image
             src={blok.image.filename}
             alt={blok.image.alt || blok.name || "Event image"}
@@ -50,54 +61,53 @@ const AgendaTeaser = ({ blok }: AgendaTeaserProps) => {
         </div>
       )}
 
-      <div className="p-8">
-        <div className="flex flex-col gap-4 mb-4">
-          <h2 className="text-2xl font-bold text-gray-900">{blok.name}</h2>
+      <div className="p-6 flex-1">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+          <h2 className="text-xl font-bold text-gray-900">{blok.name}</h2>
+          {weekday && (
+            <span className="text-sm text-gray-500 capitalize">
+              {weekday}
+            </span>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-gray-200">
-          {/* Date */}
-          {formattedDate && (
-            <div className="flex items-center gap-3 text-gray-700">
-              <Calendar className="h-5 w-5 text-primary shrink-0" />
-              <span>{formattedDate}</span>
-            </div>
-          )}
-
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
           {/* Time */}
           {time && (
-            <div className="flex items-center gap-3 text-gray-700">
-              <Clock className="h-5 w-5 text-primary shrink-0" />
+            <div className="flex items-center gap-2 text-gray-700 text-sm">
+              <Clock className="h-4 w-4 text-primary shrink-0" />
               <span>{time}</span>
             </div>
           )}
 
           {/* Location */}
           {blok.location && (
-            <div className="flex items-center gap-3 text-gray-700">
-              <MapPin className="h-5 w-5 text-primary shrink-0" />
+            <div className="flex items-center gap-2 text-gray-700 text-sm">
+              <MapPin className="h-4 w-4 text-primary shrink-0" />
               <span>{blok.location}</span>
             </div>
           )}
         </div>
 
-        {/* Opening Time */}
-        {blok.openingTime && (
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <RichText
-              content={blok.openingTime}
-              className="prose prose-sm text-gray-600"
-            />
-          </div>
-        )}
+        {(blok.openingTime || blok.locationAddress) && (
+          <div className="mt-3 pt-3 border-t border-gray-100">
+            {/* Opening Time */}
+            {blok.openingTime && (
+              <RichText
+                content={blok.openingTime}
+                className="prose prose-sm text-gray-600"
+              />
+            )}
 
-        {/* Location Address */}
-        {blok.locationAddress && (
-          <div className="mt-4">
-            <RichText
-              content={blok.locationAddress}
-              className="prose prose-sm text-gray-600"
-            />
+            {/* Location Address */}
+            {blok.locationAddress && (
+              <div className="mt-2">
+                <RichText
+                  content={blok.locationAddress}
+                  className="prose prose-sm text-gray-600"
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
